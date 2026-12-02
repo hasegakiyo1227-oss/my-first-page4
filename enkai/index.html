@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宴会 仕込み・発注目安手帳</title>
+  <meta name="description" content="飲食店の店主向け。宴会・団体予約の人数とコースを選ぶだけで、食材ごとの仕込み量と卸への発注締め切りがひと目で分かる業務サポートツール。" />
+  <style>
+    :root {
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE5;
+      --bg-hover: #F3EFE8;
+      --border-hairline: #E0DAD0;
+      --border-strong: #C9C1B4;
+
+      --text-primary: #1C1A17;
+      --text-secondary: #5A554C;
+      --text-muted: #787268;
+
+      --accent: #B43B23;
+      --accent-hover: #962E19;
+      --accent-soft: #FDF2EF;
+      --accent-border: #EAC4BC;
+
+      --ok-text: #1B653E;
+      --ok-bg: #ECF7F1;
+      --ok-border: #BFE3CE;
+
+      --warn-text: #945605;
+      --warn-bg: #FEF6E7;
+      --warn-border: #F2D7A4;
+
+      --danger-text: #B41E1E;
+      --danger-bg: #FEF0F0;
+      --danger-border: #F1BDBD;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+
+      --shadow-card: 0 1px 2px rgba(28, 26, 23, 0.04), 0 4px 14px rgba(28, 26, 23, 0.03);
+      --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Focus ring for accessibility */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Header — 3-zone contract */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .topnav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .topnav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .topnav a:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--border-strong);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 900px) {
+      .topnav {
+        display: flex;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-quiet {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: transparent;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .btn-quiet:hover {
+      background-color: #E5E0D5;
+      color: var(--text-primary);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .workspace {
+        padding: 28px 24px 64px;
+      }
+    }
+
+    .intro-strip {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .intro-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .layout-grid {
+        grid-template-columns: 390px 1fr;
+        gap: 28px;
+      }
+    }
+
+    /* Surfaces */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 24px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Input Controls */
+    .control-group {
+      margin-bottom: 22px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .control-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .control-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Course Selection List */
+    .course-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .course-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .course-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .course-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .course-btn-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .course-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .course-btn[aria-pressed="true"] .course-name {
+      color: var(--accent);
+    }
+
+    .course-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .course-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Guest Count Stepper & Slider */
+    .guest-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stepper-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .stepper-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .guest-number-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      min-height: 44px;
+      padding: 0 12px;
+      gap: 4px;
+    }
+
+    .guest-number-input {
+      width: 68px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 4px 0;
+    }
+
+    .guest-number-input:focus {
+      outline: none;
+    }
+
+    .guest-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Range Slider */
+    .range-slider {
+      width: 100%;
+      height: 28px;
+      margin: 4px 0 8px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    /* Date & Time Inputs */
+    .datetime-grid {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .quick-date-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    /* Buffer Value Readout */
+    .buffer-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Right Workspace Column */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* Summary Strip (4-column KPI strip) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .summary-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-val {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .summary-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Deadlines Section */
+    .deadline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .deadline-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .deadline-card {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .deadline-card.is-ordered {
+      background: #FAF9F6;
+      border-color: var(--border-hairline);
+      opacity: 0.85;
+    }
+
+    .deadline-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .supplier-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    .supplier-rule {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-ok {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .status-warn {
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .status-danger {
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .deadline-date-line {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .deadline-note {
+      font-size: 12px;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      line-height: 1.45;
+    }
+
+    .deadline-items-line {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .deadline-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .order-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .order-toggle-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .order-toggle-btn[aria-pressed="true"] {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* Prep Table & Filter Controls */
+    .prep-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .prep-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .filter-tab {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab[aria-selected="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(28, 26, 23, 0.08);
+    }
+
+    .search-input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .search-input {
+        width: 220px;
+      }
+    }
+
+    /* Desktop Table View */
+    .table-wrap {
+      display: none;
+      overflow-x: auto;
+    }
+
+    @media (min-width: 720px) {
+      .table-wrap {
+        display: block;
+      }
+    }
+
+    .prep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .prep-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .prep-table th.num,
+    .prep-table td.num {
+      text-align: right;
+    }
+
+    .prep-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    .prep-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .prep-table tbody tr:hover {
+      background: #FAF8F4;
+    }
+
+    .prep-table tr.is-done {
+      opacity: 0.58;
+    }
+
+    .prep-table tr.is-done .ing-name {
+      text-decoration: line-through;
+    }
+
+    .ing-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .ing-dish {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .qty-main {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .qty-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+      white-space: nowrap;
+    }
+
+    .prep-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .done-btn {
+      min-width: 68px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .done-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .done-btn[aria-pressed="true"] {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* Mobile Card List View */
+    .mobile-prep-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .mobile-prep-list {
+        display: none;
+      }
+    }
+
+    .mobile-prep-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-prep-item.is-done {
+      opacity: 0.6;
+      background: #FAF9F6;
+    }
+
+    .mobile-prep-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-prep-qty {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .mobile-prep-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-prep-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Course Dish Preview Drawer/Details */
+    .dish-details {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .dish-details summary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .dish-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px 32px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #FFFFFF;
+        font-size: 12px;
+      }
+      .topbar,
+      .input-panel,
+      .prep-toolbar,
+      .order-toggle-btn,
+      .done-btn,
+      .toast,
+      .no-print {
+        display: none !important;
+      }
+      .layout-grid {
+        display: block;
+      }
+      .panel, .summary-cell {
+        box-shadow: none;
+        border-color: #CCCCCC;
+        margin-bottom: 16px;
+        break-inside: avoid;
+      }
+      .table-wrap {
+        display: block !important;
+      }
+      .mobile-prep-list {
+        display: none !important;
+      }
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 14px;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 8px;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand">宴会 仕込み・発注目安手帳</h1>
+      <nav class="topnav" aria-label="ページ内ナビゲーション">
+        <a href="#section-conditions">予約条件</a>
+        <a href="#section-summary">全体目安</a>
+        <a href="#section-deadlines">発注締め切り</a>
+        <a href="#section-prep">食材別仕込み量</a>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="copySummaryBtn">発注メモをコピー</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="print-only-header" id="printHeader"></div>
+
+    <div class="intro-strip">
+      <h2 class="intro-title">宴会予約の仕込み量と卸への発注締め切りを即座に算出</h2>
+      <div class="intro-meta" id="todayDisplay"></div>
+    </div>
+
+    <div class="layout-grid">
+      <!-- Left: Reservation Input Controls -->
+      <section class="panel input-panel" id="section-conditions" aria-labelledby="conditionsHeading">
+        <div class="panel-header">
+          <h3 class="panel-title" id="conditionsHeading">予約条件の入力</h3>
+          <button type="button" class="btn btn-quiet" id="resetBtn">条件を戻す</button>
+        </div>
+
+        <!-- 1. Course Selection -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">1. 宴会コースを選ぶ</span>
+            <span class="control-hint">4コースから選択</span>
+          </div>
+          <div class="course-list" id="courseList" role="group" aria-label="宴会コース一覧"></div>
+          <details class="dish-details">
+            <summary id="courseDishSummary">選択中コースのお品書きを見る</summary>
+            <ol class="dish-list" id="courseDishList"></ol>
+          </details>
+        </div>
+
+        <!-- 2. Guest Count -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="guestInput">2. 予約人数</label>
+            <span class="control-hint">4〜60名に対応</span>
+          </div>
+          <div class="guest-input-row">
+            <button type="button" class="stepper-btn" data-step="-5" aria-label="5名減らす">-5</button>
+            <button type="button" class="stepper-btn" data-step="-1" aria-label="1名減らす">-1</button>
+            <div class="guest-number-wrap">
+              <input
+                type="number"
+                id="guestInput"
+                class="guest-number-input tabular"
+                min="4"
+                max="60"
+                step="1"
+                value="16"
+                inputmode="numeric"
+              />
+              <span class="guest-unit">名</span>
+            </div>
+            <button type="button" class="stepper-btn" data-step="1" aria-label="1名増やす">+1</button>
+            <button type="button" class="stepper-btn" data-step="5" aria-label="5名増やす">+5</button>
+          </div>
+          <input
+            type="range"
+            id="guestSlider"
+            class="range-slider"
+            min="4"
+            max="60"
+            step="1"
+            value="16"
+            aria-label="予約人数スライダー"
+          />
+          <div class="preset-row" id="guestPresets" role="group" aria-label="よく使う人数">
+            <button type="button" class="preset-btn tabular" data-guests="8">8名</button>
+            <button type="button" class="preset-btn tabular" data-guests="12">12名</button>
+            <button type="button" class="preset-btn tabular" data-guests="20">20名</button>
+            <button type="button" class="preset-btn tabular" data-guests="30">30名</button>
+            <button type="button" class="preset-btn tabular" data-guests="45">45名</button>
+          </div>
+        </div>
+
+        <!-- 3. Banquet Date & Time -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="banquetDate">3. 宴会予定日・開始時刻</label>
+            <span class="control-hint" id="daysUntilText"></span>
+          </div>
+          <div class="datetime-grid">
+            <input type="date" id="banquetDate" class="field-input tabular" />
+            <input type="time" id="banquetTime" class="field-input tabular" value="18:30" aria-label="開始時刻" />
+          </div>
+          <div class="quick-date-row" id="quickDateRow" role="group" aria-label="日程クイック設定">
+            <button type="button" class="preset-btn" data-offset="2">2日後</button>
+            <button type="button" class="preset-btn" data-offset="4">4日後</button>
+            <button type="button" class="preset-btn" data-offset="7">1週間後</button>
+            <button type="button" class="preset-btn" data-offset="14">2週間後</button>
+          </div>
+        </div>
+
+        <!-- 4. Safety Margin Slider -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="bufferSlider">4. 仕込み予備・余裕率</label>
+            <span class="buffer-value tabular" id="bufferReadout">+5%</span>
+          </div>
+          <input
+            type="range"
+            id="bufferSlider"
+            class="range-slider"
+            min="0"
+            max="15"
+            step="5"
+            value="5"
+            aria-label="仕込み余裕率スライダー"
+          />
+          <div class="control-hint">歩留まりブレや当日1〜2名増への備えとして仕込み量に加算します。</div>
+        </div>
+
+        <div class="control-group no-print" style="display:flex; gap:10px; padding-top:8px;">
+          <button type="button" class="btn btn-secondary" id="printBtn" style="flex:1;">厨房用に印刷</button>
+        </div>
+      </section>
+
+      <!-- Right: Outputs (Summary, Deadlines, Ingredients) -->
+      <div class="results-stack">
+        <!-- KPI Summary Strip -->
+        <section id="section-summary" aria-label="予約サマリー">
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <div class="summary-label">コース・人数</div>
+              <div class="summary-val tabular" id="sumGuests">16名</div>
+              <div class="summary-sub" id="sumCourseName">旬彩・和食スタンダード</div>
+            </div>
+            <div class="summary-cell">
+              <div class="summary-label">想定コース売上</div>
+              <div class="summary-val tabular" id="sumRevenue">72,000円</div>
+              <div class="summary-sub tabular" id="sumUnitPrice">お一人様 4,500円</div>
+            </div>
+            <div class="summary-cell">
+              <div class="summary-label">最も早い発注締切</div>
+              <div class="summary-val tabular" id="sumEarliestDeadline">-</div>
+              <div class="summary-sub" id="sumEarliestSupplier">-</div>
+            </div>
+            <div class="summary-cell">
+              <div class="summary-label">食材・仕込み進捗</div>
+              <div class="summary-val tabular" id="sumPrepProgress">0 / 0品</div>
+              <div class="summary-sub" id="sumBufferInfo">予備 +5% 込み</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Supplier Deadlines -->
+        <section class="panel" id="section-deadlines" aria-labelledby="deadlinesHeading">
+          <div class="panel-header">
+            <h3 class="panel-title" id="deadlinesHeading">卸への発注締め切り</h3>
+            <span class="panel-sub" id="deadlineSubText"></span>
+          </div>
+          <div class="deadline-grid" id="deadlineGrid"></div>
+        </section>
+
+        <!-- Ingredient Prep Quantities -->
+        <section class="panel" id="section-prep" aria-labelledby="prepHeading">
+          <div class="panel-header">
+            <h3 class="panel-title" id="prepHeading">食材ごとの仕込み量の目安</h3>
+            <span class="panel-sub tabular" id="prepCountLabel"></span>
+          </div>
+
+          <div class="prep-toolbar no-print">
+            <div class="filter-tabs" id="categoryTabs" role="tablist" aria-label="食材カテゴリ絞り込み">
+              <button type="button" class="filter-tab" role="tab" data-cat="all" aria-selected="true">すべて</button>
+              <button type="button" class="filter-tab" role="tab" data-cat="fish" aria-selected="false">鮮魚</button>
+              <button type="button" class="filter-tab" role="tab" data-cat="meat" aria-selected="false">精肉</button>
+              <button type="button" class="filter-tab" role="tab" data-cat="veg" aria-selected="false">青果</button>
+              <button type="button" class="filter-tab" role="tab" data-cat="dry" aria-selected="false">乾物・他</button>
+            </div>
+            <input
+              type="search"
+              id="ingredientSearch"
+              class="search-input"
+              placeholder="食材・料理名で検索"
+              aria-label="食材または料理名で検索"
+            />
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="table-wrap">
+            <table class="prep-table">
+              <thead>
+                <tr>
+                  <th>食材 / 使用料理</th>
+                  <th class="num">1人前目安</th>
+                  <th class="num">合計仕込み量</th>
+                  <th>卸・締切</th>
+                  <th>仕込みポイント</th>
+                  <th class="num no-print">仕込み</th>
+                </tr>
+              </thead>
+              <tbody id="prepTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Card List -->
+          <div class="mobile-prep-list" id="mobilePrepList"></div>
+          <div class="empty-state" id="emptyState" hidden>該当する食材が見つかりませんでした。絞り込み条件を変更してください。</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>※仕込み量は歩留まりや季節の仕入れ状況に応じて現場で微調整してください。市場休市日（日曜・水曜など）は卸の営業カレンダーとあわせてご確認ください。</span>
+    <span>ブラウザ完結・入力データは端末内のみで処理されます</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. Master Data: Suppliers, Courses, Ingredients
+         ========================================================= */
+      const SUPPLIERS = {
+        fish: {
+          id: 'fish',
+          name: '鮮魚・市場仲卸',
+          categoryLabel: '鮮魚',
+          daysBefore: 2,
+          cutoffHour: 15,
+          cutoffText: '15:00',
+          ruleText: '宴会2日前の15:00まで',
+          avoidSunday: true,
+          avoidWednesdayNote: true
+        },
+        meat: {
+          id: 'meat',
+          name: '精肉卸（鶏・牛・豚）',
+          categoryLabel: '精肉',
+          daysBefore: 3,
+          cutoffHour: 14,
+          cutoffText: '14:00',
+          ruleText: '宴会3日前の14:00まで',
+          avoidSunday: true,
+          avoidWednesdayNote: false
+        },
+        veg: {
+          id: 'veg',
+          name: '青果・八百屋',
+          categoryLabel: '青果',
+          daysBefore: 1,
+          cutoffHour: 17,
+          cutoffText: '17:00',
+          ruleText: '宴会前日の17:00まで',
+          avoidSunday: true,
+          avoidWednesdayNote: false
+        },
+        dry: {
+          id: 'dry',
+          name: '乾物・米・酒類問屋',
+          categoryLabel: '乾物・他',
+          daysBefore: 4,
+          cutoffHour: 12,
+          cutoffText: '12:00',
+          ruleText: '宴会4日前の12:00まで',
+          avoidSunday: true,
+          avoidWednesdayNote: false
+        }
+      };
+
+      const COURSES = [
+        {
+          id: 'standard',
+          name: '旬彩・和食スタンダードコース',
+          price: 4500,
+          shortDesc: '全7品 · 刺身3種、鶏照り焼き、天ぷら、釜飯など定番構成',
+          dishes: [
+            '先付：季節のお浸しと小鉢',
+            'お造り：真鯛・サーモン・勘八の三種盛り',
+            '焼物：大山鶏もも肉の山椒照り焼き',
+            '揚物：海老と季節野菜の天ぷら盛り合わせ',
+            '温物：出汁巻き玉子 染めおろし添え',
+            '食事：鶏と牛蒡の炊き込み釜飯・赤出汁',
+            '甘味：抹茶わらび餅'
+          ],
+          ingredients: [
+            { id: 'st-tai', name: '真鯛（柵または丸）', dish: 'お造り3種', cat: 'fish', supplier: 'fish', perPerson: 55, unit: 'g', kgConvert: true, packUnit: '尾（1.2kg級）', packDivisor: 620, note: '前日に三枚卸・柵取り、昆布やペーパーで水気管理' },
+            { id: 'st-salmon', name: '生サーモン（フィレ）', dish: 'お造り3種', cat: 'fish', supplier: 'fish', perPerson: 50, unit: 'g', kgConvert: true, packUnit: '本（半身約900g）', packDivisor: 900, note: '当日午後に骨抜きと切り付け' },
+            { id: 'st-ebi', name: 'ブラックタイガー（無頭）', dish: '天ぷら盛合せ', cat: 'fish', supplier: 'fish', perPerson: 1, unit: '尾', kgConvert: false, packUnit: '箱（約40尾入）', packDivisor: 40, note: '背ワタ取り・腹切りをして冷水にさらす' },
+            { id: 'st-chicken', name: '鶏もも肉', dish: '山椒照り焼き・釜飯', cat: 'meat', supplier: 'meat', perPerson: 150, unit: 'g', kgConvert: true, packUnit: '枚（約250g/枚）', packDivisor: 250, note: '筋切りし、照り焼き用は下味漬け込み' },
+            { id: 'st-komatsuna', name: '小松菜・青菜', dish: '先付のお浸し', cat: 'veg', supplier: 'veg', perPerson: 45, unit: 'g', kgConvert: true, packUnit: '束（約200g）', packDivisor: 200, note: '当日朝に色止め茹でして出汁に浸す' },
+            { id: 'st-nasu', name: '茄子・さつまいも・舞茸', dish: '天ぷら盛合せ', cat: 'veg', supplier: 'veg', perPerson: 85, unit: 'g', kgConvert: true, packUnit: 'パック目安', packDivisor: 300, note: '提供1時間前に一口サイズにカット' },
+            { id: 'st-gobo', name: '洗い牛蒡・人参', dish: '釜飯・添え野菜', cat: 'veg', supplier: 'veg', perPerson: 30, unit: 'g', kgConvert: true, packUnit: '本目安', packDivisor: 180, note: 'ささがきにして酢水でアク抜き' },
+            { id: 'st-daikon', name: '大根・薬味（大葉/葱）', dish: '刺身のツマ・染めおろし', cat: 'veg', supplier: 'veg', perPerson: 40, unit: 'g', kgConvert: true, packUnit: '本（約1kg/本）', packDivisor: 1000, note: 'ツマは冷水でパリッとさせ水切り' },
+            { id: 'st-egg', name: '赤玉鶏卵（M〜L）', dish: '出汁巻き玉子', cat: 'dry', supplier: 'dry', perPerson: 1.5, unit: '個', kgConvert: false, packUnit: 'パック（10個入）', packDivisor: 10, note: '仕込み用の一番出汁と合わせて前段取り' },
+            { id: 'st-rice', name: '白米（コシヒカリ等）', dish: '炊き込み釜飯', cat: 'dry', supplier: 'dry', perPerson: 75, unit: 'g', kgConvert: true, packUnit: '合（約150g/合）', packDivisor: 150, note: '宴会開始90分前に洗米・浸水開始' }
+          ]
+        },
+        {
+          id: 'premium',
+          name: '特選・海鮮と黒毛和牛コース',
+          price: 6500,
+          shortDesc: '全8品 · 刺身5種、黒毛和牛陶板焼き、銀だら西京焼きなど接待向け',
+          dishes: [
+            '先付：ずわい蟹と菊花の土佐酢和え',
+            'お造り：本鮪中トロ・真鯛・雲丹含む五種盛り',
+            '焼物：銀だらの自家製西京焼き',
+            '強肴：黒毛和牛サーロイン陶板焼き',
+            '蒸物：海老と百合根の茶碗蒸し',
+            '揚物：穴子と季節野菜の一本揚げ',
+            '食事：海鮮ばらちらし（小丼）・お椀',
+            '甘味：季節の果実と黒糖ゼリー'
+          ],
+          ingredients: [
+            { id: 'pr-maguro', name: '本鮪（中トロ・赤身柵）', dish: 'お造り5種・ちらし', cat: 'fish', supplier: 'fish', perPerson: 65, unit: 'g', kgConvert: true, packUnit: '柵（約250g/柵）', packDivisor: 250, note: '解凍・血合い処理は前日夜に冷蔵庫でゆっくり行う' },
+            { id: 'pr-tai', name: '天然真鯛・勘八', dish: 'お造り5種', cat: 'fish', supplier: 'fish', perPerson: 65, unit: 'g', kgConvert: true, packUnit: 'kg目安', packDivisor: 1000, note: '皮霜造り用は当日に湯引き' },
+            { id: 'pr-gindara', name: '銀だら切り身', dish: '自家製西京焼き', cat: 'fish', supplier: 'fish', perPerson: 85, unit: 'g', kgConvert: true, packUnit: '切れ', packDivisor: 85, note: '2日前〜前日に塩振り後、西京味噌床に漬け込む' },
+            { id: 'pr-anago', name: '開き穴子（天ぷら用）', dish: '穴子一本揚げ', cat: 'fish', supplier: 'fish', perPerson: 0.5, unit: '尾', kgConvert: false, packUnit: '尾', packDivisor: 1, note: 'ぬめり取りと骨切り処理' },
+            { id: 'pr-wagyu', name: '黒毛和牛ロース（A4〜A5）', dish: '陶板焼き', cat: 'meat', supplier: 'meat', perPerson: 110, unit: 'g', kgConvert: true, packUnit: 'ブロック（約2kg）', packDivisor: 2000, note: '余分な脂を掃除し、提供1時間前に室温戻し' },
+            { id: 'pr-veg-yaki', name: '焼野菜（万願寺・椎茸・パプリカ）', dish: '陶板焼き付け合わせ', cat: 'veg', supplier: 'veg', perPerson: 70, unit: 'g', kgConvert: true, packUnit: 'パック目安', packDivisor: 250, note: '陶板のサイズに合わせてカット' },
+            { id: 'pr-mitsuba', name: '三つ葉・山葵・大葉・穂紫蘇', dish: '茶碗蒸し・お造り', cat: 'veg', supplier: 'veg', perPerson: 20, unit: 'g', kgConvert: true, packUnit: '束目安', packDivisor: 80, note: '山葵は提供直前にすりおろし' },
+            { id: 'pr-egg', name: '赤玉鶏卵（茶碗蒸し用）', dish: '茶碗蒸し', cat: 'dry', supplier: 'dry', perPerson: 1.2, unit: '個', kgConvert: false, packUnit: 'パック（10個入）', packDivisor: 10, note: '卵液は裏漉しして気泡を抜いておく' },
+            { id: 'pr-rice', name: '白米・赤酢（酢飯用）', dish: '海鮮ばらちらし', cat: 'dry', supplier: 'dry', perPerson: 80, unit: 'g', kgConvert: true, packUnit: '合（約150g/合）', packDivisor: 150, note: '硬めに炊飯し、2時間前に合わせ酢で切る' }
+          ]
+        },
+        {
+          id: 'nabe',
+          name: 'お鍋と炭火焼き鳥コース',
+          price: 4000,
+          shortDesc: '全7品 · 鶏塩ちゃんこ鍋、焼き鳥3種、唐揚げ、〆の雑炊など団体向け',
+          dishes: [
+            '前菜：黒豆枝豆と鶏皮ポン酢',
+            '冷菜：釜揚げしらすと豆腐の和風サラダ',
+            '焼物：炭火焼き鳥3種盛り（もも・ねぎま・つくね）',
+            '揚物：若鶏の醤油唐揚げとフライドポテト',
+            '鍋物：特製鶏塩ちゃんこ鍋（つくね・豚バラ・野菜一式）',
+            '食事：〆の玉子雑炊セット',
+            '甘味：柚子シャーベット'
+          ],
+          ingredients: [
+            { id: 'nb-shirasu', name: '釜揚げしらす', dish: '和風サラダ', cat: 'fish', supplier: 'fish', perPerson: 25, unit: 'g', kgConvert: true, packUnit: '箱（約500g）', packDivisor: 500, note: '冷蔵保管し盛付け直前にトッピング' },
+            { id: 'nb-chicken', name: '鶏もも・むね肉（串・唐揚げ用）', dish: '焼き鳥・唐揚げ・鍋', cat: 'meat', supplier: 'meat', perPerson: 220, unit: 'g', kgConvert: true, packUnit: '枚（約250g/枚）', packDivisor: 250, note: '前日に串打ち、唐揚げ用は醤油・生姜ダレに漬け込み' },
+            { id: 'nb-tsukune', name: '鶏つくね用挽肉（軟骨入）', dish: '焼き鳥・ちゃんこ鍋', cat: 'meat', supplier: 'meat', perPerson: 70, unit: 'g', kgConvert: true, packUnit: 'kg単位', packDivisor: 1000, note: '練り上げ後、団子成形してスチコンまたは下茹で' },
+            { id: 'nb-pork', name: '豚バラ肉（薄切り）', dish: 'ちゃんこ鍋', cat: 'meat', supplier: 'meat', perPerson: 65, unit: 'g', kgConvert: true, packUnit: 'パック目安（1kg）', packDivisor: 1000, note: '鍋盛りしやすいよう3〜4枚ごとに折りたたむ' },
+            { id: 'nb-hakusai', name: '白菜・長葱・水菜・えのき', dish: 'ちゃんこ鍋・ねぎま', cat: 'veg', supplier: 'veg', perPerson: 210, unit: 'g', kgConvert: true, packUnit: '卓数分（4名/1鍋目安）', packDivisor: 840, note: '白菜は芯と葉を分けてカット、鍋盛り器に仮組み' },
+            { id: 'nb-edamame', name: '枝豆（冷凍または生）', dish: '前菜', cat: 'veg', supplier: 'veg', perPerson: 55, unit: 'g', kgConvert: true, packUnit: '袋（500g入）', packDivisor: 500, note: '塩揉み茹でまたは自然解凍後に追い塩' },
+            { id: 'nb-tofu', name: '木綿豆腐・絹豆腐', dish: 'サラダ・鍋', cat: 'dry', supplier: 'dry', perPerson: 0.25, unit: '丁', kgConvert: false, packUnit: '丁', packDivisor: 1, note: '水切りして一口大にカット' },
+            { id: 'nb-egg', name: '鶏卵（雑炊用）', dish: '〆の雑炊', cat: 'dry', supplier: 'dry', perPerson: 1, unit: '個', kgConvert: false, packUnit: 'パック（10個入）', packDivisor: 10, note: '小鉢に溶き卵を用意して〆と同時に提供' },
+            { id: 'nb-rice', name: '白米（洗い飯用）', dish: '〆の雑炊', cat: 'dry', supplier: 'dry', perPerson: 90, unit: 'g', kgConvert: true, packUnit: '合（約150g/合）', packDivisor: 150, note: '炊き上がり後に一度水洗いしザル揚げしておく' }
+          ]
+        },
+        {
+          id: 'light',
+          name: '二次会・おつまみライトコース',
+          price: 2800,
+          shortDesc: '全5品 · 鮮魚カルパッチョ、唐揚げ、出汁巻き、一口そば等の軽食中心',
+          dishes: [
+            '前菜：おつまみ3種（枝豆・梅水晶・炙りエイヒレ）',
+            '冷菜：本日の鮮魚和風カルパッチョ',
+            '温菜：出汁巻き玉子と明太マヨ',
+            '揚物：若鶏唐揚げと山盛りポテト',
+            '〆：一口冷やしおろしそば'
+          ],
+          ingredients: [
+            { id: 'lt-fish', name: '本日鮮魚（鯛・サーモン等）', dish: '和風カルパッチョ', cat: 'fish', supplier: 'fish', perPerson: 45, unit: 'g', kgConvert: true, packUnit: '柵（約250g/柵）', packDivisor: 250, note: '薄造りにして大皿に並べラップ冷蔵' },
+            { id: 'lt-ume', name: '梅水晶・エイヒレ（珍味）', dish: 'おつまみ3種', cat: 'fish', supplier: 'dry', perPerson: 25, unit: 'g', kgConvert: true, packUnit: 'パック（500g）', packDivisor: 500, note: '乾物問屋で冷凍ストック手配可' },
+            { id: 'lt-chicken', name: '鶏もも肉（唐揚げ用）', dish: '若鶏唐揚げ', cat: 'meat', supplier: 'meat', perPerson: 110, unit: 'g', kgConvert: true, packUnit: '枚（約250g/枚）', packDivisor: 250, note: '下味揉み込み済みで揚げ直前まで冷蔵' },
+            { id: 'lt-veg', name: 'オニオンスライス・水菜・大根', dish: 'カルパッチョ・おろしそば', cat: 'veg', supplier: 'veg', perPerson: 60, unit: 'g', kgConvert: true, packUnit: 'パック目安', packDivisor: 300, note: 'オニオンは辛味抜きして水気をしっかり絞る' },
+            { id: 'lt-potato', name: '冷凍シューストリングポテト', dish: '山盛りポテト', cat: 'dry', supplier: 'dry', perPerson: 80, unit: 'g', kgConvert: true, packUnit: '袋（1kg入）', packDivisor: 1000, note: '180℃でカリッと揚げて塩振り' },
+            { id: 'lt-egg', name: '鶏卵（出汁巻き用）', dish: '出汁巻き玉子', cat: 'dry', supplier: 'dry', perPerson: 1.2, unit: '個', kgConvert: false, packUnit: 'パック（10個入）', packDivisor: 10, note: '提供タイミングに合わせて焼き上げ' },
+            { id: 'lt-soba', name: '生そば（または乾麺）', dish: '一口冷やしそば', cat: 'dry', supplier: 'dry', perPerson: 55, unit: 'g', kgConvert: true, packUnit: '玉/束（約110g）', packDivisor: 110, note: '〆15分前に茹で上げて氷水で締める' }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. Application State
+         ========================================================= */
+      const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+      function toDateInputString(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseLocalDate(yyyyMmDd) {
+        const parts = (yyyyMmDd || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) {
+          return new Date();
+        }
+        return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+      }
+
+      function addDays(date, delta) {
+        const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        copy.setDate(copy.getDate() + delta);
+        return copy;
+      }
+
+      function formatJapaneseDate(date) {
+        return `${date.getMonth() + 1}月${date.getDate()}日(${WEEKDAYS[date.getDay()]})`;
+      }
+
+      function getTodayMidnight() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      }
+
+      const state = {
+        courseId: 'standard',
+        guests: 16,
+        banquetDate: toDateInputString(addDays(getTodayMidnight(), 5)),
+        banquetTime: '18:30',
+        bufferPct: 5,
+        categoryFilter: 'all',
+        searchQuery: '',
+        orderedSuppliers: {}, // { [supplierId]: boolean }
+        doneIngredients: {}   // { [ingredientId]: boolean }
+      };
+
+      /* =========================================================
+         3. DOM References
+         ========================================================= */
+      const els = {
+        todayDisplay: document.getElementById('todayDisplay'),
+        courseList: document.getElementById('courseList'),
+        courseDishSummary: document.getElementById('courseDishSummary'),
+        courseDishList: document.getElementById('courseDishList'),
+        guestInput: document.getElementById('guestInput'),
+        guestSlider: document.getElementById('guestSlider'),
+        guestPresets: document.getElementById('guestPresets'),
+        banquetDate: document.getElementById('banquetDate'),
+        banquetTime: document.getElementById('banquetTime'),
+        quickDateRow: document.getElementById('quickDateRow'),
+        daysUntilText: document.getElementById('daysUntilText'),
+        bufferSlider: document.getElementById('bufferSlider'),
+        bufferReadout: document.getElementById('bufferReadout'),
+        resetBtn: document.getElementById('resetBtn'),
+        copySummaryBtn: document.getElementById('copySummaryBtn'),
+        printBtn: document.getElementById('printBtn'),
+        printHeader: document.getElementById('printHeader'),
+        sumGuests: document.getElementById('sumGuests'),
+        sumCourseName: document.getElementById('sumCourseName'),
+        sumRevenue: document.getElementById('sumRevenue'),
+        sumUnitPrice: document.getElementById('sumUnitPrice'),
+        sumEarliestDeadline: document.getElementById('sumEarliestDeadline'),
+        sumEarliestSupplier: document.getElementById('sumEarliestSupplier'),
+        sumPrepProgress: document.getElementById('sumPrepProgress'),
+        sumBufferInfo: document.getElementById('sumBufferInfo'),
+        deadlineSubText: document.getElementById('deadlineSubText'),
+        deadlineGrid: document.getElementById('deadlineGrid'),
+        prepCountLabel: document.getElementById('prepCountLabel'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        ingredientSearch: document.getElementById('ingredientSearch'),
+        prepTableBody: document.getElementById('prepTableBody'),
+        mobilePrepList: document.getElementById('mobilePrepList'),
+        emptyState: document.getElementById('emptyState'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =========================================================
+         4. Calculation Logic
+         ========================================================= */
+      function getCurrentCourse() {
+        return COURSES.find((c) => c.id === state.courseId) || COURSES[0];
+      }
+
+      function clampGuests(val) {
+        const n = Math.round(Number(val));
+        if (Number.isNaN(n)) return 16;
+        return Math.min(60, Math.max(4, n));
+      }
+
+      function calculateSupplierDeadlines(course) {
+        const bDate = parseLocalDate(state.banquetDate);
+        const now = new Date();
+        const todayMid = getTodayMidnight();
+
+        // Collect used suppliers in order of earliest deadline first
+        const usedIds = Array.from(new Set(course.ingredients.map((i) => i.supplier)));
+
+        const deadlines = usedIds.map((supId) => {
+          const sup = SUPPLIERS[supId];
+          let rawDeadlineDate = addDays(bDate, -sup.daysBefore);
+          let holidayNote = '';
+
+          // Practical market holiday check
+          const rawDay = rawDeadlineDate.getDay();
+          if (sup.avoidSunday && rawDay === 0) {
+            rawDeadlineDate = addDays(rawDeadlineDate, -1);
+            holidayNote = '本来の締切日が日曜（市場・卸休業）のため、前日の土曜までに発注推奨です。';
+          } else if (sup.avoidWednesdayNote && rawDay === 3) {
+            holidayNote = '水曜日は市場休市日の場合があるため、火曜午前のうちの確認が安全です。';
+          }
+
+          const deadlineExact = new Date(
+            rawDeadlineDate.getFullYear(),
+            rawDeadlineDate.getMonth(),
+            rawDeadlineDate.getDate(),
+            sup.cutoffHour,
+            0,
+            0,
+            0
+          );
+
+          const diffDays = Math.round((rawDeadlineDate.getTime() - todayMid.getTime()) / 86400000);
+          const isPastCutoff = now.getTime() > deadlineExact.getTime();
+
+          let statusLabel = '';
+          let statusClass = 'status-ok';
+
+          if (isPastCutoff) {
+            statusLabel = '期限超過（至急電話確認）';
+            statusClass = 'status-danger';
+          } else if (diffDays === 0) {
+            statusLabel = `本日 ${sup.cutoffText} 締切`;
+            statusClass = 'status-danger';
+          } else if (diffDays === 1) {
+            statusLabel = `明日 ${sup.cutoffText} 締切`;
+            statusClass = 'status-warn';
+          } else {
+            statusLabel = `あと${diffDays}日`;
+            statusClass = 'status-ok';
+          }
+
+          const items = course.ingredients
+            .filter((i) => i.supplier === supId)
+            .map((i) => i.name.split('（')[0]);
+
+          return {
+            supplier: sup,
+            deadlineDate: rawDeadlineDate,
+            deadlineExact,
+            dateText: `${formatJapaneseDate(rawDeadlineDate)} ${sup.cutoffText}`,
+            diffDays,
+            isPastCutoff,
+            statusLabel,
+            statusClass,
+            holidayNote,
+            items
+          };
+        });
+
+        deadlines.sort((a, b) => a.deadlineExact.getTime() - b.deadlineExact.getTime());
+        return deadlines;
+      }
+
+      function formatQuantity(ing, guests, bufferPct) {
+        const multiplier = 1 + bufferPct / 100;
+        const rawTotal = ing.perPerson * guests * multiplier;
+
+        let mainText = '';
+        if (ing.kgConvert) {
+          if (rawTotal >= 1000) {
+            const kg = (rawTotal / 1000).toFixed(2).replace(/\.?0+$/, '');
+            mainText = `${kg} kg`;
+          } else {
+            mainText = `${Math.ceil(rawTotal / 10) * 10} g`;
+          }
+        } else {
+          // Discrete items (eggs, shrimp, tofu, anago)
+          const rounded = Math.ceil(rawTotal);
+          mainText = `${rounded} ${ing.unit}`;
+        }
+
+        const packs = Math.max(1, Math.ceil(rawTotal / ing.packDivisor));
+        const subText = `発注目安: 約${packs} ${ing.packUnit}`;
+        const perPersonText = `${ing.perPerson}${ing.unit}`;
+
+        return { mainText, subText, perPersonText, rawTotal };
+      }
+
+      /* =========================================================
+         5. Rendering
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      function renderTodayInfo() {
+        const now = new Date();
+        const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        els.todayDisplay.innerHTML = `<span>基準日時: ${formatJapaneseDate(now)} ${hm}</span><span aria-hidden="true">·</span><span>保存不要・ブラウザ内で即時計算</span>`;
+      }
+
+      function renderCourses() {
+        els.courseList.innerHTML = COURSES.map((course) => {
+          const active = course.id === state.courseId;
+          return `
+            <button
+              type="button"
+              class="course-btn"
+              data-course-id="${course.id}"
+              aria-pressed="${active ? 'true' : 'false'}"
+            >
+              <div class="course-btn-top">
+                <span class="course-name">${course.name}</span>
+                <span class="course-price tabular">${course.price.toLocaleString('ja-JP')}円/名</span>
+              </div>
+              <div class="course-desc">${course.shortDesc}</div>
+            </button>
+          `;
+        }).join('');
+
+        const current = getCurrentCourse();
+        els.courseDishSummary.textContent = `「${current.name}」のお品書き（全${current.dishes.length}品）`;
+        els.courseDishList.innerHTML = current.dishes.map((d) => `<li>${d}</li>`).join('');
+      }
+
+      function renderControlsSync() {
+        els.guestInput.value = state.guests;
+        els.guestSlider.value = state.guests;
+        els.banquetDate.value = state.banquetDate;
+        els.banquetTime.value = state.banquetTime;
+        els.bufferSlider.value = state.bufferPct;
+        els.bufferReadout.textContent = `+${state.bufferPct}%`;
+
+        // Sync preset buttons
+        els.guestPresets.querySelectorAll('.preset-btn').forEach((btn) => {
+          const val = Number(btn.dataset.guests);
+          btn.setAttribute('aria-pressed', val === state.guests ? 'true' : 'false');
+        });
+
+        const todayMid = getTodayMidnight();
+        const bDate = parseLocalDate(state.banquetDate);
+        const daysUntil = Math.round((bDate.getTime() - todayMid.getTime()) / 86400000);
+
+        if (daysUntil === 0) {
+          els.daysUntilText.textContent = '本日開催';
+        } else if (daysUntil > 0) {
+          els.daysUntilText.textContent = `今日から ${daysUntil}日後`;
+        } else {
+          els.daysUntilText.textContent = `${Math.abs(daysUntil)}日前（過去日）`;
+        }
+
+        els.quickDateRow.querySelectorAll('.preset-btn').forEach((btn) => {
+          const offset = Number(btn.dataset.offset);
+          btn.setAttribute('aria-pressed', offset === daysUntil ? 'true' : 'false');
+        });
+      }
+
+      function renderAll() {
+        const course = getCurrentCourse();
+        const deadlines = calculateSupplierDeadlines(course);
+        const deadlineBySup = {};
+        deadlines.forEach((d) => {
+          deadlineBySup[d.supplier.id] = d;
+        });
+
+        renderCourses();
+        renderControlsSync();
+
+        // Print Header
+        const bDate = parseLocalDate(state.banquetDate);
+        els.printHeader.innerHTML = `
+          <h2 style="margin:0 0 4px;">宴会 仕込み・発注指示書</h2>
+          <div>宴会日時: ${formatJapaneseDate(bDate)} ${state.banquetTime} ／ コース: ${course.name} ／ 人数: ${state.guests}名（予備 +${state.bufferPct}%）</div>
+        `;
+
+        // Summary KPIs
+        const revenue = course.price * state.guests;
+        els.sumGuests.textContent = `${state.guests}名`;
+        els.sumCourseName.textContent = course.name;
+        els.sumRevenue.textContent = `${revenue.toLocaleString('ja-JP')}円`;
+        els.sumUnitPrice.textContent = `お一人様 ${course.price.toLocaleString('ja-JP')}円`;
+
+        const earliest = deadlines[0];
+        if (earliest) {
+          els.sumEarliestDeadline.textContent = earliest.dateText;
+          els.sumEarliestSupplier.textContent = `${earliest.supplier.name}（${earliest.statusLabel}）`;
+        }
+
+        const totalIngCount = course.ingredients.length;
+        const doneCount = course.ingredients.filter((i) => state.doneIngredients[i.id]).length;
+        els.sumPrepProgress.textContent = `${doneCount} / ${totalIngCount}品`;
+        els.sumBufferInfo.textContent = `予備 +${state.bufferPct}% 込み`;
+
+        // Deadlines Section
+        els.deadlineSubText.textContent = `${formatJapaneseDate(bDate)} ${state.banquetTime} 開始基準`;
+        els.deadlineGrid.innerHTML = deadlines.map((d) => {
+          const isOrdered = Boolean(state.orderedSuppliers[d.supplier.id]);
+          const cardClass = isOrdered ? 'deadline-card is-ordered' : 'deadline-card';
+          const statusDisplay = isOrdered
+            ? `<span class="status-tag status-ok">発注済み</span>`
+            : `<span class="status-tag ${d.statusClass}">${d.statusLabel}</span>`;
+
+          return `
+            <article class="${cardClass}">
+              <div>
+                <div class="deadline-top">
+                  <div>
+                    <h4 class="supplier-name">${d.supplier.name}</h4>
+                    <div class="supplier-rule">通常基準: ${d.supplier.ruleText}</div>
+                  </div>
+                  ${statusDisplay}
+                </div>
+                <p class="deadline-date-line tabular" style="margin-top:10px;">${d.dateText} 〆</p>
+                ${d.holidayNote ? `<div class="deadline-note" style="margin-top:8px;">${d.holidayNote}</div>` : ''}
+                <div class="deadline-items-line" style="margin-top:8px;">対象食材: ${d.items.join(' / ')}</div>
+              </div>
+              <div class="deadline-footer">
+                <button
+                  type="button"
+                  class="order-toggle-btn"
+                  data-supplier-id="${d.supplier.id}"
+                  aria-pressed="${isOrdered ? 'true' : 'false'}"
+                >
+                  ${isOrdered ? '発注済みにチェック済み（戻す）' : 'この卸へ発注済みにする'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Filter Ingredients
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = course.ingredients.filter((ing) => {
+          const catMatch = state.categoryFilter === 'all' || ing.cat === state.categoryFilter;
+          if (!catMatch) return false;
+          if (!q) return true;
+          return (
+            ing.name.toLowerCase().includes(q) ||
+            ing.dish.toLowerCase().includes(q) ||
+            ing.note.toLowerCase().includes(q)
+          );
+        });
+
+        els.prepCountLabel.textContent = `表示 ${filtered.length}品 / 全${totalIngCount}品`;
+
+        if (filtered.length === 0) {
+          els.prepTableBody.innerHTML = '';
+          els.mobilePrepList.innerHTML = '';
+          els.emptyState.hidden = false;
+          return;
+        }
+        els.emptyState.hidden = true;
+
+        // Render Desktop Table Rows
+        els.prepTableBody.innerHTML = filtered.map((ing) => {
+          const qty = formatQuantity(ing, state.guests, state.bufferPct);
+          const dl = deadlineBySup[ing.supplier];
+          const isDone = Boolean(state.doneIngredients[ing.id]);
+
+          return `
+            <tr class="${isDone ? 'is-done' : ''}">
+              <td>
+                <span class="ing-name">${ing.name}</span>
+                <span class="ing-dish">${ing.dish} · ${SUPPLIERS[ing.cat].categoryLabel}</span>
+              </td>
+              <td class="num tabular">${qty.perPersonText}</td>
+              <td class="num">
+                <span class="qty-main tabular">${qty.mainText}</span>
+                <span class="qty-sub tabular">${qty.subText}</span>
+              </td>
+              <td>
+                <div style="font-size:13px;font-weight:600;">${dl.supplier.name}</div>
+                <div class="tabular" style="font-size:12px;color:var(--text-secondary);">${dl.dateText} 〆</div>
+              </td>
+              <td class="prep-note">${ing.note}</td>
+              <td class="num no-print">
+                <button
+                  type="button"
+                  class="done-btn"
+                  data-ing-id="${ing.id}"
+                  aria-pressed="${isDone ? 'true' : 'false'}"
+                >
+                  ${isDone ? '済' : '未'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render Mobile Cards
+        els.mobilePrepList.innerHTML = filtered.map((ing) => {
+          const qty = formatQuantity(ing, state.guests, state.bufferPct);
+          const dl = deadlineBySup[ing.supplier];
+          const isDone = Boolean(state.doneIngredients[ing.id]);
+
+          return `
+            <div class="mobile-prep-item ${isDone ? 'is-done' : ''}">
+              <div class="mobile-prep-top">
+                <div>
+                  <span class="ing-name">${ing.name}</span>
+                  <span class="ing-dish">${ing.dish} · 1人前 ${qty.perPersonText}</span>
+                </div>
+                <div class="mobile-prep-qty">
+                  <span class="qty-main tabular">${qty.mainText}</span>
+                  <span class="qty-sub tabular">${qty.subText}</span>
+                </div>
+              </div>
+              <div class="mobile-prep-meta">
+                <span>${dl.supplier.name}</span>
+                <span aria-hidden="true">·</span>
+                <span class="tabular">${dl.dateText} 〆</span>
+              </div>
+              <div class="mobile-prep-bottom">
+                <span class="prep-note">${ing.note}</span>
+                <button
+                  type="button"
+                  class="done-btn"
+                  data-ing-id="${ing.id}"
+                  aria-pressed="${isDone ? 'true' : 'false'}"
+                >
+                  ${isDone ? '仕込み済' : '未仕込み'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================
+         6. Clipboard Plain-Text Export
+         ========================================================= */
+      function buildPlainSummaryText() {
+        const course = getCurrentCourse();
+        const bDate = parseLocalDate(state.banquetDate);
+        const deadlines = calculateSupplierDeadlines(course);
+
+        const lines = [
+          '【宴会 仕込み・発注目安メモ】',
+          `開催日時: ${formatJapaneseDate(bDate)} ${state.banquetTime}`,
+          `コース: ${course.name}（${course.price.toLocaleString('ja-JP')}円/名）`,
+          `人数: ${state.guests}名（予備 +${state.bufferPct}% 込み）`,
+          '',
+          '■ 卸への発注締め切り'
+        ];
+
+        deadlines.forEach((d) => {
+          const mark = state.orderedSuppliers[d.supplier.id] ? '[発注済]' : '[未発注]';
+          lines.push(`${mark} ${d.supplier.name}: ${d.dateText} 〆 (${d.statusLabel})`);
+        });
+
+        lines.push('', '■ 食材ごとの仕込み目安');
+        course.ingredients.forEach((ing) => {
+          const qty = formatQuantity(ing, state.guests, state.bufferPct);
+          lines.push(`・${ing.name}: ${qty.mainText}（${qty.subText}）`);
+        });
+
+        return lines.join('\n');
+      }
+
+      async function copySummaryToClipboard() {
+        const text = buildPlainSummaryText();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('発注・仕込みメモをコピーしました');
+        } catch (err) {
+          showToast('コピーに失敗しました。印刷機能をご利用ください');
+        }
+      }
+
+      /* =========================================================
+         7. Event Listeners
+         ========================================================= */
+      els.courseList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.course-btn');
+        if (!btn) return;
+        state.courseId = btn.dataset.courseId;
+        state.doneIngredients = {};
+        renderAll();
+      });
+
+      document.querySelectorAll('.stepper-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const step = Number(btn.dataset.step);
+          state.guests = clampGuests(state.guests + step);
+          renderAll();
+        });
+      });
+
+      els.guestInput.addEventListener('input', (e) => {
+        const raw = e.target.value;
+        if (raw === '') return;
+        state.guests = clampGuests(raw);
+        renderAll();
+      });
+
+      els.guestInput.addEventListener('blur', () => {
+        state.guests = clampGuests(els.guestInput.value);
+        renderAll();
+      });
+
+      els.guestSlider.addEventListener('input', (e) => {
+        state.guests = clampGuests(e.target.value);
+        renderAll();
+      });
+
+      els.guestPresets.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        state.guests = clampGuests(btn.dataset.guests);
+        renderAll();
+      });
+
+      els.banquetDate.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.banquetDate = e.target.value;
+          renderAll();
+        }
+      });
+
+      els.banquetTime.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.banquetTime = e.target.value;
+          renderAll();
+        }
+      });
+
+      els.quickDateRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        const offset = Number(btn.dataset.offset);
+        state.banquetDate = toDateInputString(addDays(getTodayMidnight(), offset));
+        renderAll();
+      });
+
+      els.bufferSlider.addEventListener('input', (e) => {
+        state.bufferPct = Number(e.target.value);
+        renderAll();
+      });
+
+      els.deadlineGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.order-toggle-btn');
+        if (!btn) return;
+        const supId = btn.dataset.supplierId;
+        state.orderedSuppliers[supId] = !state.orderedSuppliers[supId];
+        renderAll();
+      });
+
+      els.categoryTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('.filter-tab');
+        if (!tab) return;
+        state.categoryFilter = tab.dataset.cat;
+        els.categoryTabs.querySelectorAll('.filter-tab').forEach((t) => {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        renderAll();
+      });
+
+      els.ingredientSearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+
+      function handleDoneToggle(e) {
+        const btn = e.target.closest('.done-btn');
+        if (!btn) return;
+        const ingId = btn.dataset.ingId;
+        state.doneIngredients[ingId] = !state.doneIngredients[ingId];
+        renderAll();
+      }
+
+      els.prepTableBody.addEventListener('click', handleDoneToggle);
+      els.mobilePrepList.addEventListener('click', handleDoneToggle);
+
+      els.copySummaryBtn.addEventListener('click', copySummaryToClipboard);
+
+      els.printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        state.courseId = 'standard';
+        state.guests = 16;
+        state.banquetDate = toDateInputString(addDays(getTodayMidnight(), 5));
+        state.banquetTime = '18:30';
+        state.bufferPct = 5;
+        state.categoryFilter = 'all';
+        state.searchQuery = '';
+        state.orderedSuppliers = {};
+        state.doneIngredients = {};
+        els.ingredientSearch.value = '';
+        els.categoryTabs.querySelectorAll('.filter-tab').forEach((t) => {
+          t.setAttribute('aria-selected', t.dataset.cat === 'all' ? 'true' : 'false');
+        });
+        renderAll();
+        showToast('入力条件を初期値に戻しました');
+      });
+
+      /* =========================================================
+         8. Init
+         ========================================================= */
+      renderTodayInfo();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
